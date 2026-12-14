@@ -1,0 +1,728 @@
+:root {
+  color-scheme: dark;
+  --bg: #16181c;
+  --panel: #1f2228;
+  --panel-2: #282c33;
+  --line: #353a43;
+  --text: #e8e9ec;
+  --muted: #9aa0aa;
+  --accent: #e8a33d;
+  --accent-text: #1b1406;
+  --on: #6cd17a;
+  --danger: #ef6b5b;
+  font-family: system-ui, 'Microsoft YaHei UI', sans-serif;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+select,
+input:not([type]) {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Scroll bars: a rounded thumb only, no arrows or track; faint until the pointer is on it. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: rgb(154 160 170 / 0.35) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: rgb(154 160 170 / 0.85) padding-box;
+}
+
+.app {
+  display: grid;
+  /* The list fits a name of 20 bytes, the most the amp keeps; the editing area fits the widest module (six faders). */
+  grid-template: 'top top' auto 'side main' minmax(0, 1fr) / 212px 1fr;
+  height: 100vh;
+}
+
+.top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.top h1 {
+  font-size: 15px;
+  margin: 0 auto 0 0;
+}
+
+.status {
+  color: var(--muted);
+}
+
+.power-button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  --light: var(--danger);
+  border-color: var(--light);
+  color: var(--light);
+  background: color-mix(in srgb, var(--light) 12%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--light) 45%, transparent);
+}
+
+.power-button[data-status='connected'] {
+  --light: var(--on);
+}
+
+.power-button[data-status='connecting'] {
+  --light: var(--accent);
+  animation: blink 1s ease-in-out infinite alternate;
+}
+
+.power-button:hover:not(:disabled) {
+  border-color: var(--light);
+  background: color-mix(in srgb, var(--light) 24%, transparent);
+}
+
+.power-button:disabled {
+  opacity: 1;
+}
+
+.power-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+@keyframes blink {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.tabs {
+  display: flex;
+  padding: 6px;
+  gap: 4px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 4px 0;
+  font-size: 12px;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.tabs .add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.tabs .add svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.tabs button[aria-selected='true'] {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.list {
+  flex: 1;
+  overflow: auto;
+  margin: 0 6px 6px;
+  padding: 3px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list li > button {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  padding: 3px 6px;
+}
+
+.list li > button:hover:not(:disabled) {
+  background: var(--panel-2);
+}
+
+.list li > button[data-current] {
+  background: var(--panel-2);
+  border-color: var(--accent);
+}
+
+.list .slot {
+  margin-right: 0;
+}
+
+.preset-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved {
+  position: relative;
+}
+
+.saved > button:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Export and delete show over the end of the name while the pointer is on it. */
+.saved-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px 0 12px;
+  background: linear-gradient(to right, transparent, var(--panel-2) 12px);
+  border-radius: 0 6px 6px 0;
+}
+
+.saved:hover .saved-actions,
+.saved:focus-within .saved-actions {
+  display: flex;
+}
+
+.saved-actions button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.saved-actions button:hover:not(:disabled) {
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.saved-actions svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.import-button {
+  margin: 0 6px 6px;
+}
+
+.slot {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-right: 6px;
+}
+
+.main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 8px 12px;
+}
+
+.tone-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tone-head h2 {
+  margin: 0 auto 0 0;
+  font-size: 17px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tone-name {
+  cursor: text;
+}
+
+.tone-name-input {
+  width: 240px;
+  padding: 0 6px;
+  font-size: 17px;
+  font-weight: bold;
+  background: var(--panel-2);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+}
+
+.tone-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.tone-actions button {
+  padding: 3px 10px;
+}
+
+.chain {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+
+.block {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 5px 6px 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: grab;
+  user-select: none;
+  min-width: 0;
+}
+
+.block[data-selected] {
+  border-color: var(--accent);
+  background: var(--panel-2);
+}
+
+.block-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.block:not([data-on]) .block-name,
+.block:not([data-on]) .block-model {
+  opacity: 0.5;
+}
+
+.block[data-dragging] {
+  opacity: 0.4;
+}
+
+.block[data-drop='before']::before,
+.block[data-drop='after']::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.block[data-drop='before']::before {
+  left: -6px;
+}
+
+.block[data-drop='after']::after {
+  right: -6px;
+}
+
+/* A two-part switch: the top half lights when the module is on, the bottom half when it is off. */
+.toggle {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 14px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.toggle::before,
+.toggle::after {
+  content: '';
+  flex: 1;
+  background: #0a0b0d;
+  box-shadow: inset 0 0 0 1px #2a2e35;
+}
+
+.toggle[aria-checked='true']::before {
+  background: var(--on);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--on) 60%, transparent);
+}
+
+.toggle[aria-checked='false']::after {
+  background: #6b7079;
+}
+
+.toggle:hover:not(:disabled)::before,
+.toggle:hover:not(:disabled)::after {
+  filter: brightness(1.25);
+}
+
+.block-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.block-model {
+  color: var(--muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px 10px;
+  /* Fills the rest of the height; the faders grow with it. */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.model {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.model select {
+  min-width: 180px;
+  padding: 3px 8px;
+  color: var(--text);
+}
+
+.knobs {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 10px 4px;
+  background: #121418;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.5);
+}
+
+.knobs:empty {
+  display: none;
+}
+
+.knobs[data-off] {
+  opacity: 0.5;
+  filter: saturate(0.3);
+}
+
+/* One fader strip: readout on top, vertical fader, label underneath. */
+.knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  /* The strips share the width evenly. */
+  flex: 1 1 0;
+  min-width: 72px;
+  padding: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.knob:hover {
+  background: rgb(255 255 255 / 0.03);
+}
+
+.readout {
+  min-width: 64px;
+  padding: 3px 4px;
+  background: #0a0b0d;
+  border: 1px solid #2a2e35;
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 6px rgb(232 163 61 / 0.45);
+}
+
+.well {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 44px;
+  flex: 1;
+  min-height: 120px;
+  /* Eleven ticks on both sides of the slot, from the knob's top travel to its bottom. */
+  --ticks: repeating-linear-gradient(to bottom, #4a505a 0 1px, transparent 1px calc((100% - 1px) / 10));
+  background:
+    var(--ticks) left 4px top 6px / 8px calc(100% - 11px) no-repeat,
+    var(--ticks) right 4px top 6px / 8px calc(100% - 11px) no-repeat;
+}
+
+.well input {
+  /* Out of the flow, so the fader takes the height it is given rather than its own. */
+  position: absolute;
+  top: 0;
+  left: 11px;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  appearance: none;
+  width: 22px;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.well input::-webkit-slider-runnable-track {
+  width: 6px;
+  height: 100%;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: linear-gradient(to top, var(--accent) var(--fill), #08090b var(--fill));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.8), 0 0 0 1px #2a2e35;
+}
+
+.knobs[data-off] .well input::-webkit-slider-runnable-track {
+  background: linear-gradient(to top, var(--muted) var(--fill), #08090b var(--fill));
+}
+
+.well input::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 12px;
+  margin-left: -8px;
+  border-radius: 2px;
+  border: 1px solid #111;
+  background: linear-gradient(to bottom, #d9dce1 0%, #8b9099 45%, #1d2025 50%, #8b9099 55%, #c3c7cd 100%);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.7);
+}
+
+.well input:focus-visible {
+  outline: none;
+}
+
+.well input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.knob-label {
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.message {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  padding: 8px 14px;
+  box-shadow: 0 6px 20px #0008;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  display: grid;
+  place-items: center;
+}
+
+.dialog {
+  width: min(440px, calc(100vw - 40px));
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 20px;
+  box-shadow: 0 10px 40px #000a;
+}
+
+.dialog h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+/* A name box with how much of the amp's 20 bytes it takes, inside it on the right. */
+.limited {
+  position: relative;
+  display: flex;
+}
+
+.limited input {
+  flex: 1;
+  min-width: 0;
+  padding-right: 84px;
+}
+
+.limited small {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.limited small[data-over] {
+  color: var(--danger);
+}
+
+.warning {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
